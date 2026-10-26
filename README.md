@@ -29,7 +29,7 @@ https://raw.githubusercontent.com/Bas1874/Seanime-Marketplace/refs/heads/main/Ma
 Or install directly by URL (**Extensions → Add extensions**): paste the raw manifest URL
 
 ```text
-https://raw.githubusercontent.com/AlwaysBorderRadius/custom-list-mapper/main/custom-list-mapper.json
+https://raw.githubusercontent.com/AlwaysBorderRadius/custom-lists-to-status/main/custom-list-mapper.json
 ```
 
 ### Manual (development)
@@ -55,7 +55,7 @@ With Seanime up to **v3.10.2**, building the library collection under concurrent
 
 ## Development
 
-- `code.js` — plugin payload (JavaScript), v1.8.6.
+- `code.js` — plugin payload (JavaScript), v1.8.7.
 - `custom-list-mapper.json` — release manifest (`isDevelopment: false`, payload served from this repo).
 
 ---
@@ -89,7 +89,7 @@ https://raw.githubusercontent.com/Bas1874/Seanime-Marketplace/refs/heads/main/Ma
 O instala directamente por URL (**Extensions → Add extensions**): pega la URL del manifest.
 
 ```text
-https://raw.githubusercontent.com/AlwaysBorderRadius/custom-list-mapper/main/custom-list-mapper.json
+https://raw.githubusercontent.com/AlwaysBorderRadius/custom-lists-to-status/main/custom-list-mapper.json
 ```
 
 ### Manual (desarrollo)
@@ -115,5 +115,5 @@ Con Seanime hasta **v3.10.2**, al construir la colección de la librería bajo p
 
 ## Desarrollo
 
-- `code.js` — payload del plugin (JavaScript), v1.8.6.
+- `code.js` — payload del plugin (JavaScript), v1.8.7.
 - `custom-list-mapper.json` — manifest de release (`isDevelopment: false`, payload servido desde este repo).
