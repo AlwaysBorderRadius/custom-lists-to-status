@@ -1,5 +1,5 @@
 function init() {
-    if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] loaded v1.8.6");
+    if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] loaded v1.8.7");
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////
     // HOOKS
@@ -9,32 +9,36 @@ function init() {
 
     if (typeof $app.onGetAnimeCollection === "function") {
         $app.onGetAnimeCollection(function (e) {
+            // Race guard (startup race): Seanime may hand over a half-populated collection
+            // (entries without media). The merge below skips those entries; if any are
+            // seen, ask the client to refetch once. Silent when the input is complete.
+            try {
+                (function () {
+                    var HOOK = "onGetAnimeCollection";
+                    var _ac = (e && (e.animeCollection || e.AnimeCollection)) || {};
+                    var _col = _ac.mediaListCollection || _ac.MediaListCollection || null;
+                    var _ls = _col ? (_col.lists || _col.Lists || []) : [];
+                    var _drop = false;
+                    for (var _i = 0; _i < _ls.length && !_drop; _i++) {
+                        var _es = (_ls[_i] || {}).entries || (_ls[_i] || {}).Entries || [];
+                        for (var _j = 0; _j < _es.length; _j++) {
+                            if (_es[_j] == null || (_es[_j].media || _es[_j].Media) == null) { _drop = true; break; }
+                        }
+                    }
+                    if (!_drop) return;
+                    var _invDone = false;
+                    try { _invDone = !!(typeof $store !== "undefined" && $store.get("clmInvalidated")); } catch (_ie) {}
+                    if (_invDone) return;
+                    try { if (typeof $store !== "undefined") $store.set("clmInvalidated", true); } catch (_se) {}
+                    if (typeof $app !== "undefined" && typeof $app.invalidateClientQuery === "function") {
+                        $app.invalidateClientQuery(["ANIME-COLLECTION-get-library-collection"]);
+                        if (typeof console !== "undefined" && console.log) console.log("[clm] RACE-DETECTED hook=" + HOOK + " invalidated ANIME-COLLECTION-get-library-collection (once)");
+                    }
+                })();
+            } catch (_rg) { }
             try {
                 (function (e) {
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] onGetAnimeCollection fired");
-
-                    try {
-                        var _dgGet = function (o, a, b) { if (o == null) return undefined; var v = o[a]; return (v === undefined && b !== undefined) ? o[b] : v; };
-                        var _dac = e.animeCollection || e.AnimeCollection;
-                        var _dcol = _dgGet(_dac, "mediaListCollection", "MediaListCollection") || {};
-                        var _dlists = _dgGet(_dcol, "lists", "Lists") || [];
-                        var _diag = { lists: _dlists.length, status: 0, custom: 0, entries: 0 };
-                        for (var _a = 0; _a < _dlists.length; _a++) {
-                            var _dl = _dlists[_a] || {};
-                            var _ds = _dgGet(_dl, "status", "Status");
-                            var _dc = (_dl.isCustomList === true || _dl.IsCustomList === true) || (_ds == null);
-                            if (_dc) _diag.custom++; else if (_ds != null) _diag.status++;
-                            var _de = _dgGet(_dl, "entries", "Entries") || [];
-                            for (var _b = 0; _b < _de.length; _b++) {
-                                var _en = _de[_b];
-                                _diag.entries++;
-                                if (_en == null || (_en.media || _en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] NULL-MEDIA hook=onGetAnimeCollection list=" + ((_dl.name || _dl.Name) || "?") + " status=" + (_ds == null ? "?" : _ds) + " idx=" + _b);
-                                }
-                            }
-                        }
-                        if (typeof console !== "undefined" && console.log) console.log("[clm:diag] onGetAnimeCollection fired ts=" + (typeof Date !== "undefined" && Date.now ? Date.now() : "?") + " lists=" + _diag.lists + " status=" + _diag.status + " custom=" + _diag.custom + " entries=" + _diag.entries + " ac=" + (_dac ? 1 : 0) + " col=" + (_dcol ? 1 : 0));
-                    } catch (_errD) { }
 
                     var get = function (o, a, b) {
                         if (o == null) return undefined;
@@ -86,9 +90,6 @@ function init() {
                     var ac = e.animeCollection || e.AnimeCollection;
                     var col = get(ac, "mediaListCollection", "MediaListCollection") || {};
                     var lists = get(col, "lists", "Lists") || [];
-                    if (!lists.length) {
-                        if (typeof console !== "undefined" && console.log) console.log("[clm:diag] EMPTY-CACHE normalized-hook -> raw-fresh (lists=0)");
-                    }
 
                     var customByName = {};
                     var customCount = 0;
@@ -211,7 +212,6 @@ function init() {
                     }
 
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] served " + served.length + " status list(s), injected " + injected + " entries");
-                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] normalized served lists=" + served.length + " injected=" + injected);
                 })(e);
             } catch (err) {
                 if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] onGetAnimeCollection error: " + (err && err.message ? err.message : err));
@@ -222,32 +222,36 @@ function init() {
 
     if (typeof $app.onGetCachedAnimeCollection === "function") {
         $app.onGetCachedAnimeCollection(function (e) {
+            // Race guard (startup race): Seanime may hand over a half-populated collection
+            // (entries without media). The merge below skips those entries; if any are
+            // seen, ask the client to refetch once. Silent when the input is complete.
+            try {
+                (function () {
+                    var HOOK = "onGetCachedAnimeCollection";
+                    var _ac = (e && (e.animeCollection || e.AnimeCollection)) || {};
+                    var _col = _ac.mediaListCollection || _ac.MediaListCollection || null;
+                    var _ls = _col ? (_col.lists || _col.Lists || []) : [];
+                    var _drop = false;
+                    for (var _i = 0; _i < _ls.length && !_drop; _i++) {
+                        var _es = (_ls[_i] || {}).entries || (_ls[_i] || {}).Entries || [];
+                        for (var _j = 0; _j < _es.length; _j++) {
+                            if (_es[_j] == null || (_es[_j].media || _es[_j].Media) == null) { _drop = true; break; }
+                        }
+                    }
+                    if (!_drop) return;
+                    var _invDone = false;
+                    try { _invDone = !!(typeof $store !== "undefined" && $store.get("clmInvalidated")); } catch (_ie) {}
+                    if (_invDone) return;
+                    try { if (typeof $store !== "undefined") $store.set("clmInvalidated", true); } catch (_se) {}
+                    if (typeof $app !== "undefined" && typeof $app.invalidateClientQuery === "function") {
+                        $app.invalidateClientQuery(["ANIME-COLLECTION-get-library-collection"]);
+                        if (typeof console !== "undefined" && console.log) console.log("[clm] RACE-DETECTED hook=" + HOOK + " invalidated ANIME-COLLECTION-get-library-collection (once)");
+                    }
+                })();
+            } catch (_rg) { }
             try {
                 (function (e) {
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] onGetCachedAnimeCollection fired");
-
-                    try {
-                        var _dgGet = function (o, a, b) { if (o == null) return undefined; var v = o[a]; return (v === undefined && b !== undefined) ? o[b] : v; };
-                        var _dac = e.animeCollection || e.AnimeCollection;
-                        var _dcol = _dgGet(_dac, "mediaListCollection", "MediaListCollection") || {};
-                        var _dlists = _dgGet(_dcol, "lists", "Lists") || [];
-                        var _diag = { lists: _dlists.length, status: 0, custom: 0, entries: 0 };
-                        for (var _a = 0; _a < _dlists.length; _a++) {
-                            var _dl = _dlists[_a] || {};
-                            var _ds = _dgGet(_dl, "status", "Status");
-                            var _dc = (_dl.isCustomList === true || _dl.IsCustomList === true) || (_ds == null);
-                            if (_dc) _diag.custom++; else if (_ds != null) _diag.status++;
-                            var _de = _dgGet(_dl, "entries", "Entries") || [];
-                            for (var _b = 0; _b < _de.length; _b++) {
-                                var _en = _de[_b];
-                                _diag.entries++;
-                                if (_en == null || (_en.media || _en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] NULL-MEDIA hook=onGetCachedAnimeCollection list=" + ((_dl.name || _dl.Name) || "?") + " status=" + (_ds == null ? "?" : _ds) + " idx=" + _b);
-                                }
-                            }
-                        }
-                        if (typeof console !== "undefined" && console.log) console.log("[clm:diag] onGetCachedAnimeCollection fired ts=" + (typeof Date !== "undefined" && Date.now ? Date.now() : "?") + " lists=" + _diag.lists + " status=" + _diag.status + " custom=" + _diag.custom + " entries=" + _diag.entries + " ac=" + (_dac ? 1 : 0) + " col=" + (_dcol ? 1 : 0));
-                    } catch (_errD) { }
 
                     var get = function (o, a, b) {
                         if (o == null) return undefined;
@@ -299,9 +303,6 @@ function init() {
                     var ac = e.animeCollection || e.AnimeCollection;
                     var col = get(ac, "mediaListCollection", "MediaListCollection") || {};
                     var lists = get(col, "lists", "Lists") || [];
-                    if (!lists.length) {
-                        if (typeof console !== "undefined" && console.log) console.log("[clm:diag] EMPTY-CACHE normalized-hook -> raw-fresh (lists=0)");
-                    }
 
                     var customByName = {};
                     var customCount = 0;
@@ -424,7 +425,6 @@ function init() {
                     }
 
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] served " + served.length + " status list(s), injected " + injected + " entries");
-                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] normalized served lists=" + served.length + " injected=" + injected);
                 })(e);
             } catch (err) {
                 if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] onGetCachedAnimeCollection error: " + (err && err.message ? err.message : err));
@@ -443,32 +443,36 @@ function init() {
 
     if (typeof $app.onGetRawAnimeCollection === "function") {
         $app.onGetRawAnimeCollection(function (e) {
+            // Race guard (startup race): Seanime may hand over a half-populated collection
+            // (entries without media). The merge below skips those entries; if any are
+            // seen, ask the client to refetch once. Silent when the input is complete.
+            try {
+                (function () {
+                    var HOOK = "onGetRawAnimeCollection";
+                    var _ac = (e && (e.animeCollection || e.AnimeCollection)) || {};
+                    var _col = _ac.mediaListCollection || _ac.MediaListCollection || null;
+                    var _ls = _col ? (_col.lists || _col.Lists || []) : [];
+                    var _drop = false;
+                    for (var _i = 0; _i < _ls.length && !_drop; _i++) {
+                        var _es = (_ls[_i] || {}).entries || (_ls[_i] || {}).Entries || [];
+                        for (var _j = 0; _j < _es.length; _j++) {
+                            if (_es[_j] == null || (_es[_j].media || _es[_j].Media) == null) { _drop = true; break; }
+                        }
+                    }
+                    if (!_drop) return;
+                    var _invDone = false;
+                    try { _invDone = !!(typeof $store !== "undefined" && $store.get("clmInvalidated")); } catch (_ie) {}
+                    if (_invDone) return;
+                    try { if (typeof $store !== "undefined") $store.set("clmInvalidated", true); } catch (_se) {}
+                    if (typeof $app !== "undefined" && typeof $app.invalidateClientQuery === "function") {
+                        $app.invalidateClientQuery(["ANIME-COLLECTION-get-library-collection"]);
+                        if (typeof console !== "undefined" && console.log) console.log("[clm] RACE-DETECTED hook=" + HOOK + " invalidated ANIME-COLLECTION-get-library-collection (once)");
+                    }
+                })();
+            } catch (_rg) { }
             try {
                 (function (e) {
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] onGetRawAnimeCollection fired");
-
-                    try {
-                        var _dgGet = function (o, a, b) { if (o == null) return undefined; var v = o[a]; return (v === undefined && b !== undefined) ? o[b] : v; };
-                        var _dac = e.animeCollection || e.AnimeCollection;
-                        var _dcol = _dgGet(_dac, "mediaListCollection", "MediaListCollection") || {};
-                        var _dlists = _dgGet(_dcol, "lists", "Lists") || [];
-                        var _diag = { lists: _dlists.length, status: 0, custom: 0, entries: 0 };
-                        for (var _a = 0; _a < _dlists.length; _a++) {
-                            var _dl = _dlists[_a] || {};
-                            var _ds = _dgGet(_dl, "status", "Status");
-                            var _dc = (_dl.isCustomList === true || _dl.IsCustomList === true) || (_ds == null);
-                            if (_dc) _diag.custom++; else if (_ds != null) _diag.status++;
-                            var _de = _dgGet(_dl, "entries", "Entries") || [];
-                            for (var _b = 0; _b < _de.length; _b++) {
-                                var _en = _de[_b];
-                                _diag.entries++;
-                                if (_en == null || (_en.media || _en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] NULL-MEDIA hook=onGetRawAnimeCollection list=" + ((_dl.name || _dl.Name) || "?") + " status=" + (_ds == null ? "?" : _ds) + " idx=" + _b);
-                                }
-                            }
-                        }
-                        if (typeof console !== "undefined" && console.log) console.log("[clm:diag] onGetRawAnimeCollection fired ts=" + (typeof Date !== "undefined" && Date.now ? Date.now() : "?") + " lists=" + _diag.lists + " status=" + _diag.status + " custom=" + _diag.custom + " entries=" + _diag.entries + " ac=" + (_dac ? 1 : 0) + " col=" + (_dcol ? 1 : 0));
-                    } catch (_errD) { }
 
                     var get = function (o, a, b) {
                         if (o == null) return undefined;
@@ -603,7 +607,6 @@ function init() {
                     }
 
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] raw: injected " + injected + " entries (custom lists kept: " + Object.keys(customByName).length + ")");
-                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] raw served lists=" + newLists.length + " injected=" + injected + " customKept=" + (Object.keys(customByName).length));
                 })(e);
             } catch (err) {
                 if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] onGetRawAnimeCollection error: " + (err && err.message ? err.message : err));
@@ -614,32 +617,36 @@ function init() {
 
     if (typeof $app.onGetCachedRawAnimeCollection === "function") {
         $app.onGetCachedRawAnimeCollection(function (e) {
+            // Race guard (startup race): Seanime may hand over a half-populated collection
+            // (entries without media). The merge below skips those entries; if any are
+            // seen, ask the client to refetch once. Silent when the input is complete.
+            try {
+                (function () {
+                    var HOOK = "onGetCachedRawAnimeCollection";
+                    var _ac = (e && (e.animeCollection || e.AnimeCollection)) || {};
+                    var _col = _ac.mediaListCollection || _ac.MediaListCollection || null;
+                    var _ls = _col ? (_col.lists || _col.Lists || []) : [];
+                    var _drop = false;
+                    for (var _i = 0; _i < _ls.length && !_drop; _i++) {
+                        var _es = (_ls[_i] || {}).entries || (_ls[_i] || {}).Entries || [];
+                        for (var _j = 0; _j < _es.length; _j++) {
+                            if (_es[_j] == null || (_es[_j].media || _es[_j].Media) == null) { _drop = true; break; }
+                        }
+                    }
+                    if (!_drop) return;
+                    var _invDone = false;
+                    try { _invDone = !!(typeof $store !== "undefined" && $store.get("clmInvalidated")); } catch (_ie) {}
+                    if (_invDone) return;
+                    try { if (typeof $store !== "undefined") $store.set("clmInvalidated", true); } catch (_se) {}
+                    if (typeof $app !== "undefined" && typeof $app.invalidateClientQuery === "function") {
+                        $app.invalidateClientQuery(["ANIME-COLLECTION-get-library-collection"]);
+                        if (typeof console !== "undefined" && console.log) console.log("[clm] RACE-DETECTED hook=" + HOOK + " invalidated ANIME-COLLECTION-get-library-collection (once)");
+                    }
+                })();
+            } catch (_rg) { }
             try {
                 (function (e) {
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] onGetCachedRawAnimeCollection fired");
-
-                    try {
-                        var _dgGet = function (o, a, b) { if (o == null) return undefined; var v = o[a]; return (v === undefined && b !== undefined) ? o[b] : v; };
-                        var _dac = e.animeCollection || e.AnimeCollection;
-                        var _dcol = _dgGet(_dac, "mediaListCollection", "MediaListCollection") || {};
-                        var _dlists = _dgGet(_dcol, "lists", "Lists") || [];
-                        var _diag = { lists: _dlists.length, status: 0, custom: 0, entries: 0 };
-                        for (var _a = 0; _a < _dlists.length; _a++) {
-                            var _dl = _dlists[_a] || {};
-                            var _ds = _dgGet(_dl, "status", "Status");
-                            var _dc = (_dl.isCustomList === true || _dl.IsCustomList === true) || (_ds == null);
-                            if (_dc) _diag.custom++; else if (_ds != null) _diag.status++;
-                            var _de = _dgGet(_dl, "entries", "Entries") || [];
-                            for (var _b = 0; _b < _de.length; _b++) {
-                                var _en = _de[_b];
-                                _diag.entries++;
-                                if (_en == null || (_en.media || _en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] NULL-MEDIA hook=onGetCachedRawAnimeCollection list=" + ((_dl.name || _dl.Name) || "?") + " status=" + (_ds == null ? "?" : _ds) + " idx=" + _b);
-                                }
-                            }
-                        }
-                        if (typeof console !== "undefined" && console.log) console.log("[clm:diag] onGetCachedRawAnimeCollection fired ts=" + (typeof Date !== "undefined" && Date.now ? Date.now() : "?") + " lists=" + _diag.lists + " status=" + _diag.status + " custom=" + _diag.custom + " entries=" + _diag.entries + " ac=" + (_dac ? 1 : 0) + " col=" + (_dcol ? 1 : 0));
-                    } catch (_errD) { }
 
                     var get = function (o, a, b) {
                         if (o == null) return undefined;
@@ -774,7 +781,6 @@ function init() {
                     }
 
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] raw-cached: injected " + injected + " entries (custom lists kept: " + Object.keys(customByName).length + ")");
-                    if (typeof console !== "undefined" && console.log) console.log("[clm:diag] raw-cached served lists=" + newLists.length + " injected=" + injected + " customKept=" + (Object.keys(customByName).length));
                 })(e);
             } catch (err) {
                 if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] onGetCachedRawAnimeCollection error: " + (err && err.message ? err.message : err));

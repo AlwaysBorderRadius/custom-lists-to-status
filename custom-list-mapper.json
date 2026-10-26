@@ -1,7 +1,7 @@
 {
   "id": "custom-list-mapper",
   "name": "Custom Lists to Status",
-  "version": "1.8.6",
+  "version": "1.8.7",
   "manifestURI": "https://raw.githubusercontent.com/AlwaysBorderRadius/custom-list-mapper/main/custom-list-mapper.json",
   "language": "javascript",
   "type": "plugin",
