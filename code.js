@@ -1,5 +1,5 @@
 function init() {
-    if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] loaded v1.8.7");
+    if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] loaded v1.8.8");
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////
     // HOOKS
@@ -166,7 +166,7 @@ function init() {
                             for (var k = 0; k < ents0.length; k++) {
                                 var eOrig = ents0[k];
                                 if (eOrig == null || (eOrig.media || eOrig.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[custom-list-mapper] skipped original entry without media: list=" + target + " mediaId=" + (eOrig ? (eOrig.mediaId !== undefined ? eOrig.mediaId : eOrig.MediaId) : "?"));
+                                    if (typeof $debug !== "undefined" && $debug.warn) $debug.warn("[custom-list-mapper] skipped original entry without media: list=" + target + " mediaId=" + (eOrig ? (eOrig.mediaId !== undefined ? eOrig.mediaId : eOrig.MediaId) : "?"));
                                     continue;
                                 }
                                 var mOrig = midOf(eOrig);
@@ -185,7 +185,7 @@ function init() {
                             for (var e2 = 0; e2 < entryArr.length; e2++) {
                                 var en = entryArr[e2];
                                 if (en == null || (en.media || en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
+                                    if (typeof $debug !== "undefined" && $debug.warn) $debug.warn("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
                                     continue;
                                 }
                                 var mid = midOf(en);
@@ -379,7 +379,7 @@ function init() {
                             for (var k = 0; k < ents0.length; k++) {
                                 var eOrig = ents0[k];
                                 if (eOrig == null || (eOrig.media || eOrig.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[custom-list-mapper] skipped original entry without media: list=" + target + " mediaId=" + (eOrig ? (eOrig.mediaId !== undefined ? eOrig.mediaId : eOrig.MediaId) : "?"));
+                                    if (typeof $debug !== "undefined" && $debug.warn) $debug.warn("[custom-list-mapper] skipped original entry without media: list=" + target + " mediaId=" + (eOrig ? (eOrig.mediaId !== undefined ? eOrig.mediaId : eOrig.MediaId) : "?"));
                                     continue;
                                 }
                                 var mOrig = midOf(eOrig);
@@ -398,7 +398,7 @@ function init() {
                             for (var e2 = 0; e2 < entryArr.length; e2++) {
                                 var en = entryArr[e2];
                                 if (en == null || (en.media || en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
+                                    if (typeof $debug !== "undefined" && $debug.warn) $debug.warn("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
                                     continue;
                                 }
                                 var mid = midOf(en);
@@ -583,7 +583,7 @@ function init() {
                             for (var e2 = 0; e2 < entryArr.length; e2++) {
                                 var en = entryArr[e2];
                                 if (en == null || (en.media || en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
+                                    if (typeof $debug !== "undefined" && $debug.warn) $debug.warn("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
                                     continue;
                                 }
                                 var mid = midOf(en);
@@ -757,7 +757,7 @@ function init() {
                             for (var e2 = 0; e2 < entryArr.length; e2++) {
                                 var en = entryArr[e2];
                                 if (en == null || (en.media || en.Media) == null) {
-                                    if (typeof console !== "undefined" && console.log) console.log("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
+                                    if (typeof $debug !== "undefined" && $debug.warn) $debug.warn("[custom-list-mapper] skipped mapped entry without media: list=" + names[n] + " mediaId=" + (en ? (en.mediaId !== undefined ? en.mediaId : en.MediaId) : "?"));
                                     continue;
                                 }
                                 var mid = midOf(en);
@@ -860,10 +860,9 @@ function init() {
                     if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] $store.set failed: " + (err && err.message ? err.message : err));
                 }
 
-                // ---- Custom list names: diagnostics + source selection + snapshot (guarded) ----
+                // ---- Custom list names: source selection (guarded) ----
                 var customLists = ctx.state([]);
                 var manualLists = ctx.state([]);
-                var loadError = null;
 
                 try {
                     var _extras = (typeof $storage !== "undefined") ? $storage.get("extraLists") : null;
@@ -887,17 +886,6 @@ function init() {
                     if (l.isCustomList === true || l.IsCustomList === true) return true;
                     return l.status == null && l.Status == null;
                 };
-                var readCustoms = function (raw) {
-                    var byName = {};
-                    var lists = getLists(raw);
-                    for (var i = 0; i < lists.length; i++) {
-                        var l = lists[i];
-                        if (isCustomList(l) && (l.name || l.Name)) {
-                            byName[l.name || l.Name] = get(l, "entries", "Entries") || [];
-                        }
-                    }
-                    return { byName: byName, lists: lists };
-                };
                 var inspectDiag = function (label, raw, err) {
                     if (err) {
                         if (typeof $debug !== "undefined" && $debug.error) $debug.error("[diag] " + label + ": error -> " + (err && err.message ? err.message : err));
@@ -920,42 +908,6 @@ function init() {
                     if (typeof $debug !== "undefined" && $debug.info) $debug.info("[diag] " + label + ": lists=" + lists.length + " customs=" + customs + " entries=" + total);
                     return { byName: byName, lists: lists };
                 };
-                var ENTRY_KEYS = ["id", "status", "scoreRaw", "score", "progress", "repeat", "private", "notes", "startedAt", "completedAt"];
-                var MEDIA_KEYS = ["id", "idMal", "siteUrl", "status", "season", "type", "format", "seasonYear", "bannerImage", "episodes", "synonyms", "isAdult", "countryOfOrigin", "meanScore", "description", "genres", "duration", "title", "coverImage", "startDate", "endDate", "trailer", "nextAiringEpisode"];
-                var copyKeys = function (src, keys) {
-                    var out = {};
-                    if (src == null) return out;
-                    for (var i = 0; i < keys.length; i++) {
-                        var k = keys[i];
-                        if (src[k] !== undefined && src[k] !== null) out[k] = src[k];
-                    }
-                    return out;
-                };
-                var minimizeEntry = function (en) {
-                    if (en == null) return null;
-                    var out = copyKeys(en, ENTRY_KEYS);
-                    var m = en.media || en.Media;
-                    if (m) out.media = copyKeys(m, MEDIA_KEYS);
-                    if (out.mediaId === undefined && out.media) out.mediaId = out.media.id;
-                    return out;
-                };
-                var storeSnapshot = function (byName) {
-                    var lists = {};
-                    var count = 0;
-                    var keys = Object.keys(byName);
-                    for (var i = 0; i < keys.length; i++) {
-                        var arr = byName[keys[i]] || [];
-                        var mini = [];
-                        for (var k = 0; k < arr.length; k++) mini.push(minimizeEntry(arr[k]));
-                        lists[keys[i]] = mini;
-                        count += mini.length;
-                    }
-                    var snap = { generatedAt: new Date().toISOString(), count: count, lists: lists };
-                    if (typeof $storage === "undefined") return;
-                    $storage.set("snapshot", snap);
-                    if (typeof $debug !== "undefined" && $debug.info) $debug.info("[diag] snapshot stored: " + count + " entries in " + keys.length + " list(s)");
-                };
-
                 var mergeManualLists = function (namesArr) {
                     var out = namesArr.slice();
                     var extra = manualLists.get() || [];
@@ -967,11 +919,9 @@ function init() {
                 };
                 var loadCustomLists = function () {
                     var resCache = null;
-                    var resBase = null;
                     var resFresh = null;
                     var resRel = null;
                     try { resCache = inspectDiag("RAW-cache", $anilist.getRawAnimeCollection(false), null); } catch (e5) { inspectDiag("RAW-cache", null, e5); }
-                    try { resBase = inspectDiag("BASE-cache", $anilist.getAnimeCollection(false), null); } catch (e6) { inspectDiag("BASE-cache", null, e6); }
                     if (!resCache || Object.keys(resCache.byName).length === 0) {
                         try { resFresh = inspectDiag("RAW-fresh", $anilist.getRawAnimeCollection(true), null); } catch (e7) { inspectDiag("RAW-fresh", null, e7); }
                         if (!resFresh || Object.keys(resFresh.byName).length === 0) {
@@ -986,16 +936,12 @@ function init() {
                         var namesArr = mergeManualLists(Object.keys(cands[0].r.byName));
                         customLists.set(namesArr);
                         if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] UI loaded " + namesArr.length + " custom list(s) from " + cands[0].s + " (manual=" + (manualLists.get() || []).length + ")");
-                        try { storeSnapshot(cands[0].r.byName); } catch (e9) {
-                            if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] snapshot store failed: " + (e9 && e9.message ? e9.message : e9));
-                        }
                     } else {
                         if (typeof $debug !== "undefined" && $debug.info) $debug.info("[custom-list-mapper] UI loaded 0 custom list(s) from all sources");
                     }
                 };
                 try { loadCustomLists(); } catch (err) {
-                    loadError = (err && err.message) ? err.message : String(err);
-                    if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] UI could not load custom lists: " + loadError);
+                    if (typeof $debug !== "undefined" && $debug.error) $debug.error("[custom-list-mapper] UI could not load custom lists: " + ((err && err.message) ? err.message : String(err)));
                 }
 
                 // ---- Channels: sync state with the webview, handle save/reset ----

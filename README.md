@@ -55,7 +55,7 @@ With Seanime up to **v3.10.2**, building the library collection under concurrent
 
 ## Development
 
-- `code.js` — plugin payload (JavaScript), v1.8.7.
+- `code.js` — plugin payload (JavaScript), v1.8.8.
 - `custom-list-mapper.json` — release manifest (`isDevelopment: false`, payload served from this repo).
 
 ---
@@ -115,5 +115,5 @@ Con Seanime hasta **v3.10.2**, al construir la colección de la librería bajo p
 
 ## Desarrollo
 
-- `code.js` — payload del plugin (JavaScript), v1.8.7.
+- `code.js` — payload del plugin (JavaScript), v1.8.8.
 - `custom-list-mapper.json` — manifest de release (`isDevelopment: false`, payload servido desde este repo).
