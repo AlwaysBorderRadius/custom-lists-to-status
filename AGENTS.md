@@ -95,27 +95,24 @@ Ciclo por tarea: **plan → build → review**. Tras cada build: verificación +
 automático. A `main` solo por merge explícito `[vN] merge dev` + tag anotado
 `vN` en lockstep (versión y tag siempre juntos).
 
-## Releases (resumen; detalle en comando `/release`)
+## Releases lite: solo changelog (detalle en comando `/release`)
 
 - Versión: `custom-list-mapper.json: version`; tag `v{misma}`.
-  `code.js: loaded v{misma}` debe coincidir. Sin tags previos hoy: el primer
-  release fundacional fija la base.
-- Artefacto: `custom-list-mapper-vN.zip` (contiene `code.js` + `json` +
-  `README.md` + `README.es.md` + `icon.png`) + copias sueltas en `.dist/vN/`
-  (gitignored). La instalación sigue vía manifest raw; el zip es backup
-  inmutable + prueba de `.../releases/download/vN/...`.
+  `code.js: loaded v{misma}` debe coincidir. Base actual: `v1.8.8` (tag
+  fundacional).
+- Sin artefactos: este repo no genera distribuibles. La instalación sigue vía
+  manifest raw `main` y las copias seguras son los tags.
 - Orden: `/changelog-preview` (dev, sin efectos) → README ES (fuente) →
   `/translate` (EN, al final) → merge `[vN]` + tag lockstep → `/release`
-  (solo draft, jamás publish) → pulir draft en web → publish manual. Cuerpos
-  editados a mano se preservan (solo se refresca `## Instalación` /
-  `## Installation`).
-- Beta privada: `-BetaLocal` empaqueta desde `dev` para reparto manual, sin
-  tag/draft/merge.
+  (notas, solo draft, jamás publish) → pulir draft en web → publish manual.
+  Sin sección de instalación en el changelog (vive solo en los READMEs).
+  Cuerpos editados a mano se preservan (solo se refresca `## Novedades` /
+  `## What's new`).
 
 ## Versionado (qué sube a git)
 
 - Se trackea: `code.js`, `custom-list-mapper.json`, `icon.png`, `README.md`,
   `README.es.md`, `AGENTS.md`, `.docs/`, `.opencode/`, `.tools/`,
   `ROADMAP.md`.
-- Nunca: `.dist/` (staging + zips + bodies), `*.log`, backups locales,
+- Nunca: `.dist/` (notas y cuerpos de changelog), `*.log`, backups locales,
   `extensions/` de Seanime ni dumps de colección.

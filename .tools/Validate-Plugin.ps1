@@ -1,4 +1,7 @@
-# Validate-Plugin.ps1 — auditoría + staging de custom-list-mapper.
+# Validate-Plugin.ps1 — auditoría de custom-list-mapper (sin artefactos).
+#
+# Este repo no genera distribuibles: la instalación sigue vía manifest raw
+# `main` y las copias seguras son los tags. El script solo audita.
 #
 # Auditoría (siempre):
 #   json version == code.js "loaded vX" == -Version (si se pasa)
@@ -8,17 +11,17 @@
 #   README.md <-> README.es.md con nav cruzada
 #   node --check code.js (si hay node)
 #
-# Staging (solo si pasa auditoría):
-#   .dist/vN/{code.js, custom-list-mapper.json, README.md, README.es.md, icon.png}
-#   + custom-list-mapper-vN.zip
+#   powershell -ExecutionPolicy Bypass -File .tools/Validate-Plugin.ps1 [-Version 1.9.0] [-AuditOnly] [-BetaLocal]
 #
-#   powershell -ExecutionPolicy Bypass -File .tools/Validate-Plugin.ps1 [-Version 1.9.0] [-BetaLocal]
-#
-# -BetaLocal: empaquetado privado desde dev (sin exigir main/tag limpio).
-#   Modo normal: exige rama main, working tree limpio y tag v<Version> en HEAD.
+# -AuditOnly: solo auditoría de ficheros (sin precondiciones git). Es el modo
+#   que usa /release en el paso 0 (corre en dev, antes del merge).
+# -BetaLocal: salta las precondiciones git (audita el working tree tal cual).
+#   Modo normal (sin flags): exige rama main, working tree limpio y tag
+#   v<Version> en HEAD. Es la verificación post-merge.
 
 param(
     [string]$Version = "",
+    [switch]$AuditOnly,
     [switch]$BetaLocal
 )
 
@@ -66,7 +69,7 @@ foreach ($field in @("manifestURI", "payloadURI")) {
 $icon = [string]$manifest.icon
 if ($icon -notlike "*$expectedRepo*") { throw "icon no apunta al repo esperado: $icon" }
 if ($manifest.isDevelopment -eq $true -and -not $BetaLocal) {
-    throw "isDevelopment=true (release exige false; usa -BetaLocal para privada)"
+    throw "isDevelopment=true (release exige false)"
 }
 $scopes = @($manifest.plugin.permissions.scopes | Sort-Object)
 if (($scopes -join ",") -ne "anilist,storage") {
@@ -88,11 +91,11 @@ if ($node) {
     Write-Warning "node no encontrado, salto --check"
 }
 
-# --- git precondiciones (modo normal) ---
+# --- git precondiciones (modo normal; se saltan con -AuditOnly o -BetaLocal) ---
 $branch = (git branch --show-current).Trim()
 $dirty = git status --porcelain
-if (-not $BetaLocal) {
-    if ($branch -ne "main") { throw "Not on main (on $branch). Usa -BetaLocal para beta privada." }
+if (-not $AuditOnly -and -not $BetaLocal) {
+    if ($branch -ne "main") { throw "Not on main (on $branch). Usa -AuditOnly para auditar en dev o -BetaLocal para saltar precondiciones." }
     if ($dirty) { throw "Working tree dirty. Commitea primero." }
     $headTags = git tag --points-at HEAD
     if ($headTags -notcontains "v$Version") {
@@ -100,18 +103,4 @@ if (-not $BetaLocal) {
     }
 }
 
-# --- staging ---
-$dist = Join-Path $RepoRoot ".dist\v$Version"
-New-Item -ItemType Directory -Force -Path $dist | Out-Null
-Copy-Item $CodePath (Join-Path $dist "code.js") -Force
-Copy-Item $JsonPath (Join-Path $dist "custom-list-mapper.json") -Force
-Copy-Item $ReadmeEn (Join-Path $dist "README.md") -Force
-Copy-Item $ReadmeEs (Join-Path $dist "README.es.md") -Force
-Copy-Item $IconPath (Join-Path $dist "icon.png") -Force
-
-$zip = Join-Path $dist "custom-list-mapper-v$Version.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path "$dist\code.js", "$dist\custom-list-mapper.json", "$dist\README.md", "$dist\README.es.md", "$dist\icon.png" -DestinationPath $zip
-
-Write-Host "OK v$Version -> $dist"
-Write-Host "ZIP: $zip"
+Write-Host "OK v$Version (auditoría superada, sin artefactos: la distribución sigue vía manifest raw main)"

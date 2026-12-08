@@ -34,19 +34,20 @@
 4. Smoke en Seanime real cuando el cambio toca hooks o UI (ver
    `.docs/diagnostic-kit.md` para el caso concurrente).
 
-## Releases (draft-first, publish manual)
+## Releases lite: solo changelog (draft-first, publish manual)
 
 - Preview en `dev` (`/changelog-preview`, sin efectos) → README ES con el
   preview de chuleta → `/translate` al final → merge `[vN]` + tag lockstep
-  → `/release` empaqueta y crea/actualiza el draft (`--draft` siempre; mismo
-  tag = backup + update in place; tag publicado = abortar). Cuerpos editados
-  a mano en la web se preservan: solo se refresca `## Instalación` /
-  `## Installation`, regenerar todo exige orden explícita.
-- Publish manual en la web. Pre-release solo para beta pública (Seanime ignora
-  pre-releases según config del marketplace); beta privada = zip de `.dist\`
-  a mano, sin GitHub.
-- Primer release fundacional: no hay tag previo; el rango del LOG se toma
-  desde el inicio de `main` o desde el commit que indique el usuario.
+  → `/release` crea/actualiza el draft solo con notas (`--draft` siempre; mismo
+  tag = update in place; tag publicado = abortar). Sin artefactos: nada de
+  zips ni staging en `.dist/` (solo `*-notes.md` y `*-body.md`). Sin sección
+  de instalación en el changelog (vive solo en los READMEs). Cuerpos editados
+  a mano en la web se preservan: solo se refresca `## Novedades` /
+  `## What's new`, regenerar todo exige orden explícita.
+- Publish manual en la web.
+- Base actual del LOG: `v1.8.8` (tag fundacional; funciona como v1.0 pública:
+  sin changelog retrospectivo, el primer changelog con contenido será el de la
+  próxima `vN` con cambios visibles).
 
 ## Docs y skills
 
