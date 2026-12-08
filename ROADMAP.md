@@ -4,28 +4,20 @@ Nada de lo presente aquí es seguro de que se realice, son solo ideas.
 
 > 🇬🇧 This is like a scratchpad. Use a translator to understand it.
 
-## Mapeo / colección
+## A la espera de upstream
 
-- Presets de mapeo (guardar/cargar combinaciones por perfil: p. ej. "doblajes", "clásicos").
-- Reglas auto por nombre (regex custom list → status) como alternativa al mapeo manual.
-- Soporte para listas `PAUSED`/`DROPPED` con Heurística de progreso (Seanime las trata distinto en Home).
-- Investigar `onGetMangaCollection` equivalente si Seanime lo expone (reutilizar merge).
+- Issue `5rahim/seanime#1011` (3 crashes nil-`Media` en 3.10.5, uno pre-hook
+  inalcanzable desde el plugin) + PR `5rahim/seanime#1013` (abierto, sin
+  merge, sin verificación). Re-evaluar el race guard local solo cuando se
+  mergee y se confirme en release notes de Seanime.
 
-## UI de ajustes
+## A la espera de la nueva plataforma
 
-- Búsqueda/filtro de custom lists cuando hay muchas.
-- Deshacer/rehacer en el editor de mapeo (ojo: no chocar con atajos de Seanime).
-- i18n completa de notificaciones (hoy ES/EN parcial en UI).
-- Indicador de "inyectados: N" visible en la UI, no solo en logs `$debug`.
+- El dev prepara un sucesor de Seanime: portear el plugin a esa nueva
+  plataforma cuando salga (pendiente nombre/API; sin diseño hasta que haya
+  spec).
 
-## Rendimiento / estabilidad
+## Distribución pendiente
 
-- Tripwire ligero: contador de entries sin `media` por hook (solo debug), revertible aislado.
-- Benchmark con colección grande inyectada (medir `served/injected` en los 4 hooks).
-- Revisar si `invalidateClientQuery` sigue siendo necesario tras fix aguas arriba de Seanime (> v3.10.2).
-
-## Distribución
-
-- Publicar primer release fundacional `v1.8.8` o `v1.9.0` con tag + draft (fijar base del LOG).
-- Valorar pinnear `payloadURI` a `releases/download/vN` en vez de `main` (inmutable vs rolling).
-- Alta en marketplace comunitario como repo dedicado (salir del Main.json genérico si crece).
+- Publicar primer release fundacional con tag + draft (fijar base del LOG).
+- Decidir si pinnear `payloadURI` a `releases/download/vN` o seguir en `main`.

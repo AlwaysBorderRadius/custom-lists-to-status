@@ -2,8 +2,6 @@
 
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-[![Release](https://img.shields.io/github/v/release/AlwaysBorderRadius/custom-lists-to-status?style=for-the-badge)](https://github.com/AlwaysBorderRadius/custom-lists-to-status/releases) [![Stars](https://img.shields.io/github/stars/AlwaysBorderRadius/custom-lists-to-status?style=for-the-badge)](https://github.com/AlwaysBorderRadius/custom-lists-to-status/stargazers)
-
 # 🇬🇧 Custom Lists to Status (EN)
 
 </div>
