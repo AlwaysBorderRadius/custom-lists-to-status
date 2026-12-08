@@ -49,7 +49,7 @@ No unsafe flags are used, so auto-updates stay enabled.
 
 ## Known issue
 
-With Seanime up to **v3.10.2**, building the library collection under concurrent requests with large injected collections can intermittently fail inside the extension's serve flow (`nil pointer dereference` — upstream Seanime bug, see `collection_helper.go:31`, `collection.go:187`). The app does not crash: the error is recovered by Seanime, so you just get spammy error notifications (and possibly an empty Home until the next load). The extension keeps working afterwards.
+With Seanime **3.10.3 / 3.10.4 / 3.10.5-Saisei** (reported in [seanime#1011](https://github.com/5rahim/seanime/issues/1011)), the collection can intermittently fail with a `nil pointer dereference` caused by entries with nil `Media` generated internally by Seanime (rebuild after idle periods). There are 3 crash sites and two are out of the plugin's reach: the raw collection fails before any hook runs and the anime-entry endpoint has no hook. The plugin never emits entries without `media` (skip in all 4 hooks). It is not an app crash: Seanime recovers the error, so you just get spammy error notifications (and possibly an empty Home until the next load). Workaround: full re-sync (lasts weeks). Fix proposed in [seanime#1013](https://github.com/5rahim/seanime/pull/1013) (open, unmerged). Technical detail in `.docs/diagnostic-kit.md`.
 
 ## Development
 
