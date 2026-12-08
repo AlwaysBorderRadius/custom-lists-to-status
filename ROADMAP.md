@@ -16,8 +16,3 @@ Nada de lo presente aquí es seguro de que se realice, son solo ideas.
 - El dev prepara un sucesor de Seanime: portear el plugin a esa nueva
   plataforma cuando salga (pendiente nombre/API; sin diseño hasta que haya
   spec).
-
-## Distribución pendiente
-
-- Publicar primer release fundacional con tag + draft (fijar base del LOG).
-- Decidir si pinnear `payloadURI` a `releases/download/vN` o seguir en `main`.

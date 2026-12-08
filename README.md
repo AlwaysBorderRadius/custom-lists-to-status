@@ -56,6 +56,6 @@ With Seanime **3.10.3 / 3.10.4 / 3.10.5-Saisei** (reported in [seanime#1011](htt
 - `code.js` — plugin payload (JavaScript), v1.8.8.
 - `custom-list-mapper.json` — release manifest (`isDevelopment: false`, payload served from this repo).
 
-## 🗺️ Roadmap
+## Roadmap
 
 Future ideas: [ROADMAP.md](ROADMAP.md).
